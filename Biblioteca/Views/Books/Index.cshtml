@@ -1,26 +1,32 @@
 ﻿@model IEnumerable<Biblioteca.Models.Book>
+
 @{
-    ViewData["Title"] = "Catalog";
+    ViewData["Title"] = "Books";
 }
-<h1>Catalog</h1>
-<p><a asp-action="Create">Create New</a></p>
+
+<h1>Cărți</h1>
+
 <table class="table">
     <thead>
-        <tr><th>Title</th><th>Author</th><th>Price</th><th>GenreID</th><th></th></tr>
+        <tr>
+            <th>Titlu</th>
+            <th>An</th>
+            <th>Preț</th>
+            <th>Autor</th>
+            <th>Gen</th>
+            <th>Descriere</th>
+        </tr>
     </thead>
     <tbody>
         @foreach (var item in Model)
         {
             <tr>
                 <td>@item.Title</td>
-                <td>@item.Author</td>
+                <td>@item.Year</td>
                 <td>@item.Price</td>
-                <td>@item.GenreID</td>
-                <td>
-                    <a asp-action="Edit" asp-route-id="@item.ID">Edit</a> |
-                    <a asp-action="Details" asp-route-id="@item.ID">Details</a> |
-                    <a asp-action="Delete" asp-route-id="@item.ID">Delete</a>
-                </td>
+                <td>@item.Author?.FullName</td>
+                <td>@item.Genre?.Name</td>
+                <td>@item.Description</td>
             </tr>
         }
     </tbody>
