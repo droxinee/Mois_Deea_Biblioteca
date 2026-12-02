@@ -16,10 +16,34 @@ namespace Biblioteca.Controllers
         }
 
         // GET: Books
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? sortOrder, string? searchString)
         {
-            var bibliotecaContext = _context.Book.Include(b => b.Author).Include(b => b.Genre);
-            return View(await bibliotecaContext.ToListAsync());
+            ViewData["TitleSortParm"] = sortOrder == "title" ? "title_desc" : "title";
+            ViewData["PriceSortParm"] = sortOrder == "price" ? "price_desc" : "price";
+            ViewData["CurrentFilter"] = searchString;
+
+            var books = _context.Book.AsQueryable();
+
+            if (!string.IsNullOrEmpty(searchString))
+                books = books.Where(b => b.Title.Contains(searchString));
+
+            books = sortOrder switch
+            {
+                "title" => books.OrderBy(b => b.Title),
+                "title_desc" => books.OrderByDescending(b => b.Title),
+                "price" => books.OrderBy(b => b.Price),
+                "price_desc" => books.OrderByDescending(b => b.Price),
+                _ => books.OrderByDescending(b => b.Price)
+            };
+
+            var rows = await books
+                .Select(b => new BookListItem(b.ID, b.Title,
+                    b.Author != null ? b.Author.FirstName + " " + b.Author.LastName : "",
+                    b.Genre != null ? b.Genre.Name : "",
+                    b.Price, b.Orders.Count))
+                .ToListAsync();
+
+            return View(rows);
         }
 
         // GET: Books/Details/5
