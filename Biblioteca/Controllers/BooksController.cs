@@ -61,12 +61,10 @@ namespace Biblioteca.Controllers
             ViewData["GenreID"] = new SelectList(_context.Genre, "ID", "Name", book.GenreID);
             return View(book);
         }
-
         // GET: Books/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null) return NotFound();
-
             var book = await _context.Book.FindAsync(id);
             if (book == null) return NotFound();
 
@@ -76,55 +74,19 @@ namespace Biblioteca.Controllers
         }
 
         // POST: Books/Edit/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("ID,Title,Year,Price,Description,AuthorID,GenreID")] Book book)
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, [Bind("ID,Title,Price,AuthorID,GenreID")] Book book)
         {
             if (id != book.ID) return NotFound();
-
             if (ModelState.IsValid)
             {
-                try
-                {
-                    _context.Update(book);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!_context.Book.Any(e => e.ID == book.ID)) return NotFound();
-                    else throw;
-                }
+                _context.Update(book);
+                await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
             ViewData["AuthorID"] = new SelectList(_context.Author, "ID", "FullName", book.AuthorID);
             ViewData["GenreID"] = new SelectList(_context.Genre, "ID", "Name", book.GenreID);
             return View(book);
-        }
-
-        // GET: Books/Delete/5
-        public async Task<IActionResult> Delete(int? id)
-        {
-            if (id == null) return NotFound();
-
-            var book = await _context.Book
-                .Include(b => b.Author)
-                .Include(b => b.Genre)
-                .FirstOrDefaultAsync(m => m.ID == id);
-            if (book == null) return NotFound();
-
-            return View(book);
-        }
-
-        // POST: Books/Delete/5
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
-        {
-            var book = await _context.Book.FindAsync(id);
-            if (book != null) _context.Book.Remove(book);
-
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
         }
     }
 }
